@@ -91,7 +91,10 @@ check` fails unless
 
 | Test | Result |
 |---|---|
-| Android starts on the phone | yes (reported by the owner) |
+| Android starts on the phone | yes |
+| Stock modules loaded on the phone | 372 of 386; the rest are MediaTek profiling tools, USB network adapters and `zram`, which `moto_swap` replaces |
+| Found by Android on the phone | Wi-Fi (connected), 6 cameras, 37 sensors, speaker output, NFC, charging |
+| KernelSU-Next manager 33767 | works (reported by the owner) |
 | Symbols used by the stock modules | all match |
 | Google's ABI list, 7262 symbols | all match |
 | PBRP in QEMU, 25 feature checks | 24 pass, same as the stock kernel; the last one needs the phone's TEE |
@@ -99,7 +102,8 @@ check` fails unless
 | KernelSU and SUSFS start | yes; granting root and hiding were not tried |
 
 QEMU does not have the phone's hardware. Display, modem, camera, Wi-Fi, sleep and
-battery use can only be tested on the phone; no results for those yet.
+battery use can only be tested on the phone. Not tested yet: calls and mobile data,
+taking photos, sound, fingerprint, sleep, battery use, SUSFS hiding.
 
 ## Files
 

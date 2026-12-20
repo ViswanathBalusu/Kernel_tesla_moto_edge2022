@@ -79,6 +79,21 @@ check` fails unless
   stock too), and
 - every symbol in Google's ABI list is unchanged.
 
+## Test status
+
+2026-12-19, `next` build made on a PC. **Not started on a real phone yet.**
+
+| Test | Result |
+|---|---|
+| Symbols used by the stock modules | all match |
+| Google's ABI list, 7262 symbols | all match |
+| PBRP in QEMU, 25 feature checks | 24 pass, same as the stock kernel; the last one needs the phone's TEE |
+| Android in QEMU with stock `vendor_boot` | gets as far as the stock kernel: it needs the TEE to encrypt `/data` |
+| KernelSU and SUSFS start | yes; granting root and hiding were not tried |
+
+QEMU does not have the phone's hardware. Display, modem, camera, Wi-Fi, sleep and
+battery use can only be tested on the phone.
+
 ## Files
 
 | | |

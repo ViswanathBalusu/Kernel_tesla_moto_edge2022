@@ -6,8 +6,14 @@ For firmware **V1STS35H.71-19-14** only.
 
 | Build | Root | Manager app |
 |---|---|---|
-| `kernelsu` | official KernelSU 3.3.1 + 50 commits | [KernelSU](https://github.com/tiann/KernelSU/releases) |
-| `next` | KernelSU-Next 3.4.2 + 427 commits | [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next/releases) |
+| `kernelsu` | official KernelSU 3.3.1 + 50 commits | [KernelSU 32730](https://github.com/WildKernels/GKI_KernelSU_SUSFS/releases/download/r23/KernelSU_v3.3.1-50-g64833c00_32730-release.apk) |
+| `next` | KernelSU-Next 3.4.2 + 427 commits | [KernelSU-Next 33767](https://github.com/KernelSU-Next/KernelSU-Next/actions/runs/50348807581/artifacts/17250907879) (zip, needs a GitHub login, available until 2027-03-18) |
+
+Use these app versions, not the newest release. App and kernel must have the same
+interface number (`KERNEL_SU_UAPI_VERSION` in `uapi/supercall.h`), otherwise the
+app reports that one of them is too low and root does not work. The kernels here
+have 6 (`kernelsu`) and 7 (`next`); the releases KernelSU 3.3.2 and KernelSU-Next
+3.4.2 have 7 and 5. After changing a commit in `versions.env`, update these links.
 
 Both include SUSFS. `ROOT=none` builds the same kernel without root, to find out
 whether a problem comes from KernelSU.

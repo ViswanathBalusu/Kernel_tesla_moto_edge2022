@@ -81,10 +81,11 @@ check` fails unless
 
 ## Test status
 
-2026-12-19, `next` build made on a PC. **Not started on a real phone yet.**
+2026-12-19, `next` build made on a PC.
 
 | Test | Result |
 |---|---|
+| Android starts on the phone | yes (reported by the owner) |
 | Symbols used by the stock modules | all match |
 | Google's ABI list, 7262 symbols | all match |
 | PBRP in QEMU, 25 feature checks | 24 pass, same as the stock kernel; the last one needs the phone's TEE |
@@ -92,7 +93,7 @@ check` fails unless
 | KernelSU and SUSFS start | yes; granting root and hiding were not tried |
 
 QEMU does not have the phone's hardware. Display, modem, camera, Wi-Fi, sleep and
-battery use can only be tested on the phone.
+battery use can only be tested on the phone; no results for those yet.
 
 ## Files
 

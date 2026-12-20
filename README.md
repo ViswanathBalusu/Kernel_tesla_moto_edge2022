@@ -85,10 +85,21 @@ check` fails unless
   stock too), and
 - every symbol in Google's ABI list is unchanged.
 
+## Hiding
+
+The kernel reports the same version text and the same `/proc/config.gz` as the stock
+kernel; `scripts/build.sh check` fails if they differ. The real settings are in the
+`config` file of each build. To see on the phone which kernel runs, look at the
+KernelSU version in the manager app. SUSFS does nothing beyond its defaults until
+its [module](https://github.com/sidex15/susfs4ksu-module) is installed.
+
+This does not change what Google's Play Integrity learns from the unlocked bootloader.
+
 ## Test status
 
 2026-12-19. The phone runs a `next` build made on a PC. The `kernelsu` and `next` builds
 from GitHub pass the symbol checks and the PBRP test below, but were not started on the phone.
+The later version with the stock version text passes the same tests in QEMU.
 
 | Test | Result |
 |---|---|
@@ -114,6 +125,7 @@ taking photos, sound, fingerprint, sleep, battery use, SUSFS hiding.
 | `versions.env` | KernelSU, SUSFS, AnyKernel3 and WildKernels versions |
 | `configs/tesla.fragment` | kernel options besides those of KernelSU and SUSFS |
 | `scripts/build.sh` | the whole build; GitHub runs the same script |
+| `data/stock_config` | settings of the stock kernel, shown in `/proc/config.gz` |
 | `scripts/pack_boot.py` | puts a kernel into the stock `boot.img` |
 | `anykernel/anykernel.sh` | installer; stops on other phones and other kernel versions |
 

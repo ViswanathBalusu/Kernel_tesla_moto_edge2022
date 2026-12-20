@@ -24,6 +24,8 @@ SRC="$WORK/src"; EXT="$WORK/ext"; OUT="$WORK/out-$ROOT"; KERNEL="$SRC/common"
 DIST="$TOP/out/$ROOT"
 WILD="$EXT/wild/.github"
 . "$TOP/versions.env"
+# The exact version of the stock kernel, so that apps see the stock text.
+STOCK_VERSION=5.10.240-android12-9-00006-g25161a557b20-ab14744618
 
 case "$ROOT" in
     kernelsu) KSU_DIR=KernelSU; KSU_COUNT=$KERNELSU_COUNT; KSU_TAG=$KERNELSU_TAG; SUSFS_COMMIT=$SUSFS_COMMIT_KERNELSU ;;
@@ -110,10 +112,14 @@ prepare() {
     add_fragment "$TOP/configs/tesla.fragment"
     if [ "$ROOT" != none ]; then add_root; add_susfs; fi
 
-    # Version string: 5.10.240-android12-9-tesla. "android12-9" is the interface
-    # generation and has to stay.
     sed -i '$d' "$KERNEL/scripts/setlocalversion"
-    echo 'echo "-android12-9-tesla"' >> "$KERNEL/scripts/setlocalversion"
+    echo "echo \"${STOCK_VERSION#5.10.240}\"" >> "$KERNEL/scripts/setlocalversion"
+
+    # /proc/config.gz shows the stock settings instead of the real ones, which would
+    # list KernelSU and SUSFS (same method as WildKernels' stock-config action).
+    cp "$TOP/data/stock_config" "$KERNEL/arch/arm64/configs/stock_defconfig"
+    sed -i 's|$(obj)/config_data: $(KCONFIG_CONFIG) FORCE|$(obj)/config_data: arch/arm64/configs/stock_defconfig FORCE|' "$KERNEL/kernel/Makefile"
+    grep -q 'config_data: arch/arm64/configs/stock_defconfig FORCE' "$KERNEL/kernel/Makefile" || die "kernel/Makefile was not changed"
 
     local rej; rej="$(find "$KERNEL" "$SRC"/KernelSU* -name '*.rej' 2>/dev/null || true)"
     [ -z "$rej" ] || die "patches did not apply: $rej"
@@ -136,7 +142,9 @@ EOF
 check() {
     python3 "$TOP/scripts/check_abi.py" "$OUT/common/Module.symvers" --stock-abi "$KERNEL/android/abi_gki_aarch64.xml" \
         --modules "$TOP/data/stock_module_symbols.txt"
-    grep -a -m1 -o 'Linux version 5\.10\.240-android12-9-tesla .*' "$OUT/dist/Image" || die "unexpected kernel version"
+    grep -a -m1 -oF "Linux version $STOCK_VERSION " "$OUT/dist/Image" || die "unexpected kernel version"
+    sh "$KERNEL/scripts/extract-ikconfig" "$OUT/dist/Image" | cmp - "$TOP/data/stock_config" || die "/proc/config.gz would not show the stock settings"
+    echo "OK: version and /proc/config.gz are the same as in the stock kernel"
     if [ "$ROOT" != none ]; then grep -aq susfs "$OUT/dist/Image" || die "SUSFS is missing from the kernel"; fi
 }
 

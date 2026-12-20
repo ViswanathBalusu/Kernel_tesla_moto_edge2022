@@ -1,0 +1,77 @@
+# Kernel for the Motorola Edge 2022 (tesla)
+
+Google's GKI kernel 5.10.240-android12-9 with KernelSU and SUSFS, built the way
+[WildKernels](https://github.com/WildKernels/GKI_KernelSU_SUSFS) builds theirs.
+For firmware **V1STS35H.71-19-14** only.
+
+| Build | Root | Manager app |
+|---|---|---|
+| `kernelsu` | official KernelSU 3.3.1 + 50 commits | [KernelSU](https://github.com/tiann/KernelSU/releases) |
+| `next` | KernelSU-Next 3.4.2 + 427 commits | [KernelSU-Next](https://github.com/KernelSU-Next/KernelSU-Next/releases) |
+
+Both include SUSFS. `ROOT=none` builds the same kernel without root, to find out
+whether a problem comes from KernelSU.
+
+## Why Google's source and not Motorola's
+
+The kernel in this phone's `boot` partition is Google's own build, number
+14744618 of `kernel/common` commit `25161a557b20`. Motorola's and MediaTek's
+drivers are separate modules in `vendor_boot` and `vendor`; they stay stock.
+
+[kernel-mtk](https://github.com/MotorolaMobilityLLC/kernel-mtk) and
+[motorola-kernel-modules](https://github.com/MotorolaMobilityLLC/motorola-kernel-modules)
+hold the source of those modules. They are only needed to change a driver, and
+their tag for this phone (`MMI-V1STS35H.71-19-7`) is the older 5.10.233.
+
+## Build on GitHub
+
+Actions > Build kernel > Run workflow. Each run leaves one artifact per root
+implementation.
+
+## Build on a PC
+
+Linux with about 20 GB free, plus `git`, `python3`, `zip`, `rsync` and
+[repo](https://gerrit.googlesource.com/git-repo).
+
+```bash
+ROOT=next WORK=~/kernel BOOT_IMG=<firmware>/boot.img scripts/build.sh all
+```
+
+With `BOOT_IMG` the result also contains a `boot.img` for fastboot. GitHub does
+not build that file, because it needs the ramdisk from Motorola's firmware. To
+make it from a GitHub artifact:
+
+```bash
+python3 scripts/pack_boot.py <firmware>/boot.img Image.gz boot-new.img --avbtool <avbtool>
+```
+
+## What is checked
+
+The phone refuses a driver when a kernel symbol it uses has changed. `build.sh
+check` fails unless
+
+- all 2463 kernel symbols that the 407 stock modules use have the checksum those
+  modules expect (`data/stock_module_symbols.txt`), and
+- every symbol in Google's ABI list is unchanged.
+
+## Files
+
+| | |
+|---|---|
+| `manifest/tesla.xml` | kernel source and compiler, as in Google's manifest for build 14744618 |
+| `versions.env` | KernelSU, SUSFS, AnyKernel3 and WildKernels versions |
+| `configs/tesla.fragment` | kernel options besides those of KernelSU and SUSFS |
+| `scripts/build.sh` | the whole build; GitHub runs the same script |
+| `scripts/pack_boot.py` | puts a kernel into the stock `boot.img` |
+| `anykernel/anykernel.sh` | installer; stops on other phones and other kernel versions |
+
+## After a firmware update
+
+1. Read the version in the new `boot.img`:
+   `gzip -dc kernel | strings | grep 'Linux version'` (`kernel` comes from `unpack_bootimg.py`).
+2. Copy the revisions of that build from
+   `https://ci.android.com/builds/submitted/<number after ab>/kernel_aarch64/latest/raw/manifest_<number>.xml`
+   into `manifest/tesla.xml`.
+3. Take the `.ko` files out of the new `vendor_boot` and `vendor`, and run
+   `scripts/list_module_symbols.py <folder> > data/stock_module_symbols.txt`.
+4. Change the version in `scripts/build.sh` and `anykernel/anykernel.sh`.

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Exact sources of the kernel in firmware V1STS35H.71-19-14:
+  5.10.240-android12-9-00006-g25161a557b20-ab14744618
+
+  Revisions are those of Google's own manifest for that build:
+  https://ci.android.com/builds/submitted/14744618/kernel_aarch64/latest/raw/manifest_14744618.xml
+  Projects that only run tests or build other devices' modules are left out.
+-->
+<manifest>
+  <remote name="aosp" fetch="https://android.googlesource.com/" />
+  <default revision="master-kernel-build-2021" remote="aosp" sync-j="4" />
+
+  <project path="build" name="kernel/build" revision="dbfab7e0de2e04316b526ef938b1140d7a5fd40d" clone-depth="1" />
+  <project path="common" name="kernel/common" revision="25161a557b2071d0e66ebe098bbc46d2b860ed55" upstream="android12-5.10-2025-09" dest-branch="android12-5.10-2025-09" clone-depth="1" />
+  <project path="kernel/configs" name="kernel/configs" revision="c10b7ea022edc356d37c092d7ca46bcb860f8a90" clone-depth="1" />
+  <project path="prebuilts-master/clang/host/linux-x86" name="platform/prebuilts/clang/host/linux-x86" revision="6e3223f76384455acde43affde3df0ea9df66c0d" clone-depth="1" />
+  <project path="prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8" name="platform/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8" revision="4e6f66acf138d40d9a80be24b275abb9c6eed729" clone-depth="1" />
+  <project path="prebuilts/build-tools" name="platform/prebuilts/build-tools" revision="cfedc16ec3deb680fca6fe2aff44a1837a97b50d" clone-depth="1" />
+  <project path="prebuilts/kernel-build-tools" name="kernel/prebuilts/build-tools" revision="ca5b087f88c0302ff66f59a6f26be663e92baf15" clone-depth="1" />
+  <project path="tools/mkbootimg" name="platform/system/tools/mkbootimg" revision="34bc8bfb493401f7aadbd3b434f9fbfa521e9301" clone-depth="1" />
+</manifest>

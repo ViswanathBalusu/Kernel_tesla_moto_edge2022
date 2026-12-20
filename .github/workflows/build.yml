@@ -1,0 +1,76 @@
+name: Build kernel
+
+on:
+  workflow_dispatch:
+    inputs:
+      root:
+        description: Root implementation
+        type: choice
+        options: [all, kernelsu, next, none]
+        default: all
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      roots: ${{ steps.pick.outputs.roots }}
+    steps:
+      - id: pick
+        env:
+          ROOT: ${{ inputs.root || 'all' }}
+        run: |
+          if [ "$ROOT" = all ]; then echo 'roots=["kernelsu","next"]'; else echo "roots=[\"$ROOT\"]"; fi >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        root: ${{ fromJson(needs.plan.outputs.roots) }}
+    env:
+      ROOT: ${{ matrix.root }}
+      WORK: /home/runner/kernel
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Make room and add swap
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /opt/hostedtoolcache/CodeQL
+          # Linking with LTO needs more memory than small runners have.
+          sudo fallocate -l 12G /kernel.swap && sudo chmod 600 /kernel.swap
+          sudo mkswap /kernel.swap && sudo swapon /kernel.swap
+          df -h /; free -g; nproc
+
+      - name: Install repo
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -fsSL --retry 5 https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo"
+          chmod +x "$HOME/bin/repo"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          git config --global user.name builder
+          git config --global user.email builder@localhost
+          git config --global color.ui false
+
+      - run: bash scripts/build.sh fetch
+      - run: bash scripts/build.sh prepare
+      - run: bash scripts/build.sh kernel
+      - run: bash scripts/build.sh check
+      - run: bash scripts/build.sh package
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tesla-5.10.240-${{ matrix.root }}
+          path: out/${{ matrix.root }}/
+          if-no-files-found: error

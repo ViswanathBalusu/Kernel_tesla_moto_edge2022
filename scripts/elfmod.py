@@ -22,16 +22,24 @@ def needs(d):
     return out
 
 
-def offers(d):
-    """Symbols the module exports itself."""
-    sec, out = _sections(d), set()
+def _symbols(d):
+    """(name, is undefined, is weak) of every symbol."""
+    sec = _sections(d)
     for _, s in sec:
         if s[1] != 2:  # SHT_SYMTAB
             continue
         strtab = sec[s[6]][1][4]
         for o in range(s[4], s[4] + s[5], 24):
-            a = strtab + struct.unpack_from("<I", d, o)[0]
-            n = d[a:d.index(b"\0", a)]
-            if n.startswith(b"__ksymtab_"):
-                out.add(n[10:].decode())
-    return out
+            name, info, _, shndx = struct.unpack_from("<IBBH", d, o)
+            a = strtab + name
+            yield d[a:d.index(b"\0", a)].decode(), shndx == 0, info >> 4 == 2
+
+
+def offers(d):
+    """Symbols the module exports itself."""
+    return {n[10:] for n, _, _ in _symbols(d) if n.startswith("__ksymtab_")}
+
+
+def optional(d):
+    """Symbols the module can do without (weak references)."""
+    return {n for n, undefined, weak in _symbols(d) if undefined and weak}

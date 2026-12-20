@@ -1405,7 +1405,7 @@
 0x2f166344 module_put 2 mali_kbase_mt6879.ko
 0xf9a482f9 msleep 70 adsp.ko
 0xcc5005fe msleep_interruptible 8 cmdq-test.ko
-0x9f61238a mtk_drm_gateic_set_backlight 1 leds-mtk-disp.ko
+0x9f61238a mtk_drm_gateic_set_backlight 1 leds-mtk-disp.ko optional
 0x3d6dd0aa mutex_is_locked 9 blocktag.ko
 0xeb9065d9 mutex_lock 153 adapter_class.ko
 0xf4124677 mutex_lock_interruptible 3 gz_tz_system.ko

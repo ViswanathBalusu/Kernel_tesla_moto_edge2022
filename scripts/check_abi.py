@@ -32,9 +32,12 @@ def main():
 
     n = 0
     for line in open(a.modules):
-        crc, sym, users, first = line.split()
+        crc, sym, users, first, *opt = line.split()
         n += 1
         if sym not in ours:
+            if opt:
+                print(f"  {sym}: absent, optional for {first}")
+                continue
             bad.append(f"{sym}: missing, needed by {users} stock module(s), e.g. {first}")
         elif ours[sym][0] != int(crc, 16):
             bad.append(f"{sym}: {ours[sym][0]:#010x} but {users} stock module(s) expect {crc}, e.g. {first}")

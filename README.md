@@ -23,6 +23,30 @@ drivers are separate modules in `vendor_boot` and `vendor`; they stay stock.
 hold the source of those modules. They are only needed to change a driver, and
 their tag for this phone (`MMI-V1STS35H.71-19-7`) is the older 5.10.233.
 
+## Install
+
+The bootloader must be unlocked and the firmware must be V1STS35H.71-19-14
+(`adb shell uname -r` starts with `5.10.240-android12-9`). Only `boot` changes;
+data and drivers stay as they are.
+
+1. Keep a copy of the current `boot`, for example with PBRP's Backup.
+2. Flash the `boot.img` to the current slot:
+
+   ```
+   adb reboot bootloader
+   fastboot getvar current-slot
+   fastboot flash boot_a tesla-5.10.240-kernelsu-boot.img     (or boot_b)
+   fastboot reboot
+   ```
+3. Install the manager app that belongs to the build.
+
+To undo, flash `boot.img` from the factory firmware to the same slot. If the
+phone hangs, hold power + volume down to reach the bootloader.
+
+The AnyKernel3 zip can be installed from PBRP instead. It keeps the ramdisk that
+is on the phone, so use it only if `boot` is stock: a `boot` that was already
+patched by KernelSU or Magisk would then contain two root implementations.
+
 ## Build on GitHub
 
 Actions > Build kernel > Run workflow. Each run leaves one artifact per root
@@ -51,7 +75,8 @@ The phone refuses a driver when a kernel symbol it uses has changed. `build.sh
 check` fails unless
 
 - all 2463 kernel symbols that the 407 stock modules use have the checksum those
-  modules expect (`data/stock_module_symbols.txt`), and
+  modules expect (`data/stock_module_symbols.txt`; one is optional and absent in
+  stock too), and
 - every symbol in Google's ABI list is unchanged.
 
 ## Files

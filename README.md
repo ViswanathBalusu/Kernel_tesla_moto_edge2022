@@ -87,7 +87,8 @@ check` fails unless
 
 ## Test status
 
-2026-12-19, `next` build made on a PC.
+2026-12-19. The phone runs a `next` build made on a PC. The `kernelsu` and `next` builds
+from GitHub pass the symbol checks and the PBRP test below, but were not started on the phone.
 
 | Test | Result |
 |---|---|

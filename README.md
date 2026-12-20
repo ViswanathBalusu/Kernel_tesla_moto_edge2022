@@ -58,6 +58,14 @@ patched by KernelSU or Magisk would then contain two root implementations.
 Actions > Build kernel > Run workflow. Each run leaves one artifact per root
 implementation.
 
+## Releases
+
+Push a tag that starts with `r` (for example `r1`) and `.github/workflows/release.yml`
+builds both kernels and publishes a release with, for each build, the AnyKernel3 zip
+(flash from PBRP), the `Image.gz` and the `config`. A `boot.img` for fastboot is added
+to the release by hand, because building one needs the stock `boot.img` from the
+firmware, which is not kept in this repository.
+
 ## Build on a PC
 
 Linux with about 20 GB free, plus `git`, `python3`, `zip`, `rsync` and

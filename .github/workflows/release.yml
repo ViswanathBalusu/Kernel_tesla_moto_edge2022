@@ -1,0 +1,72 @@
+name: Release
+
+# Push a tag such as r1 to build both kernels and publish them as a release.
+#   git tag -s r1 -m r1 && git push origin r1
+on:
+  push:
+    tags: ['r*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      root: all
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Collect release files
+        run: |
+          set -euo pipefail
+          mkdir release
+          for root in kernelsu next; do
+            a="artifacts/tesla-5.10.240-$root"
+            ( cd "$a" && sha256sum -c SHA256SUMS )
+            cp "$a/tesla-5.10.240-$root-AnyKernel3.zip" release/
+            cp "$a/Image.gz" "release/tesla-5.10.240-$root-Image.gz"
+            cp "$a/config" "release/tesla-5.10.240-$root-config"
+          done
+          cp artifacts/tesla-5.10.240-next/versions.env release/versions.env
+          ( cd release && sha256sum -- * > SHA256SUMS && cat SHA256SUMS )
+
+      - name: Write release notes
+        run: |
+          set -euo pipefail
+          . ./versions.env
+          sed -e "s/@TAG@/$TAG/g" \
+              -e "s/@KERNELSU_COMMIT@/${KERNELSU_COMMIT:0:12}/g" \
+              -e "s/@NEXT_COMMIT@/${NEXT_COMMIT:0:12}/g" \
+              -e "s/@SUSFS_COMMIT_KERNELSU@/${SUSFS_COMMIT_KERNELSU:0:12}/g" \
+              -e "s/@SUSFS_COMMIT_NEXT@/${SUSFS_COMMIT_NEXT:0:12}/g" \
+              -e "s/@KERNELSU_COUNT@/$KERNELSU_COUNT/g" \
+              -e "s/@NEXT_COUNT@/$NEXT_COUNT/g" \
+              -e "s|@RUN_URL@|$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID|g" \
+              .github/release-notes.md > notes.md
+          { echo; echo '### SHA-256'; echo; echo '```'; cat release/SHA256SUMS; echo '```'; } >> notes.md
+          if grep -n '@[A-Z_]*@' notes.md; then echo "unfilled placeholder in the notes"; exit 1; fi
+
+      - name: Publish
+        run: |
+          gh release create "$TAG" release/* \
+            --verify-tag \
+            --title "$TAG · Edge 2022 (tesla) kernel 5.10.240 for V1STS35H.71-19-14" \
+            --notes-file notes.md

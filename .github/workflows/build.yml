@@ -11,6 +11,12 @@ on:
   push:
     branches: [main]
     paths-ignore: ['**.md', 'docs/**']
+  # Called by release.yml, so a release is built exactly like any other run.
+  workflow_call:
+    inputs:
+      root:
+        type: string
+        default: all
 
 permissions:
   contents: read
